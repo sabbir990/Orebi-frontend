@@ -1,5 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { logoutUser } from "../../Redux/Slices/auth.slice";
+import toast from "react-hot-toast";
+
 // components
 import Container from "../layout/Container";
 import Flex from "../layout/Flex";
@@ -10,17 +14,23 @@ import Image from "../layout/Image";
 import Heading from "../layout/Heading";
 import List from "../layout/List";
 import ListItem from "../layout/ListItem";
+
 // react icons
 import { RiBarChartHorizontalLine } from "react-icons/ri";
 import { FaSearch, FaUser } from "react-icons/fa";
-import { GoTriangleDown, GoTriangleUp } from "react-icons/go";
+import { GoTriangleDown } from "react-icons/go";
 import { FaCartShopping } from "react-icons/fa6";
 import { RxCross2 } from "react-icons/rx";
+
 // image
 import headphoneImage from "../../../public/assets/headphone.png";
 import capImage from "../../../public/assets/cap.png";
 
 const Header = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { loggedIn } = useSelector((state) => state.auth);
+
   let categoryDropDownInfo = [
     { name: "accesories", path: "" },
     { name: "furniture", path: "" },
@@ -40,20 +50,42 @@ const Header = () => {
   let addToCartRef = useRef();
 
   useEffect(() => {
-    document.body.addEventListener("click", (e) => {
-      if (!categoryRef.current.contains(e.target)) {
+    const handleClickOutside = (e) => {
+      if (categoryRef.current && !categoryRef.current.contains(e.target)) {
         setCategoryMenuOpen(false);
       }
-
-      if (!accountRef.current.contains(e.target)) {
+      if (accountRef.current && !accountRef.current.contains(e.target)) {
         setAccountDropDownShow(false);
       }
-
-      if (!addToCartRef.current.contains(e.target)) {
+      if (addToCartRef.current && !addToCartRef.current.contains(e.target)) {
         setAddToCartShow(false);
       }
-    });
+    };
+
+    document.body.addEventListener("click", handleClickOutside);
+    return () => document.body.removeEventListener("click", handleClickOutside);
   }, []);
+
+  const handleAccountClick = () => {
+    setAccountDropDownShow(false);
+    if (loggedIn) {
+      navigate("/my-account");
+    } else {
+      toast.error("You're not logged in yet!");
+      navigate("/login");
+    }
+  };
+
+  const handleLogout = async () => {
+    setAccountDropDownShow(false);
+    try {
+      await dispatch(logoutUser()).unwrap();
+      toast.success("Logged out successfully");
+      navigate("/login");
+    } catch (err) {
+      toast.error("Logout failed");
+    }
+  };
 
   return (
     <section className="bg-[#f5f5f3] py-2 sm:py-3 lg:py-4 ">
@@ -72,19 +104,16 @@ const Header = () => {
               icon={
                 <RiBarChartHorizontalLine className="sm:text-sm md:text-base lg:text-lg" />
               }
-              // icon={
-              //   categoryMenuOpen ? (
-              //     <RxCross2 className="sm:text-sm md:text-base lg:text-lg" />
-              //   ) : (
-              //     <RiBarChartHorizontalLine className="sm:text-sm md:text-base lg:text-lg" />
-              //   )
-              // }
             />
             <List
-              className={`[&>*:nth-last-child(1)]:border-none w-[150px] sm:w-[200px] md:w-[240px] lg:w-[260px] font-dm-sans capitalize bg-primary-color text-white !z-20 absolute left-0 top-[27px] md:top-[32px] lg:top-[37px] duration-200 ease-linear ${categoryMenuOpen ? " translate-x-0 opacity-100 visible" : " -translate-x-5 opacity-0 invisible"}`}
+              className={`[&>*:nth-last-child(1)]:border-none w-[150px] sm:w-[200px] md:w-[240px] lg:w-[260px] font-dm-sans capitalize bg-primary-color text-white !z-20 absolute left-0 top-[27px] md:top-[32px] lg:top-[37px] duration-200 ease-linear ${categoryMenuOpen
+                  ? " translate-x-0 opacity-100 visible"
+                  : " -translate-x-5 opacity-0 invisible"
+                }`}
             >
-              {categoryDropDownInfo.map((item) => (
+              {categoryDropDownInfo.map((item, index) => (
                 <ListItem
+                  key={index}
                   onClick={() => setCategoryMenuOpen(!categoryMenuOpen)}
                 >
                   <Link
@@ -126,31 +155,51 @@ const Header = () => {
                   text={<FaUser className="text-sm md:text-base lg:text-lg" />}
                   icon={
                     <GoTriangleDown
-                      className={`xl:text-xl text-sm md:text-base  lg:text-lg transition duration-[.4s] ${accountDropDownShow ? "-rotate-180" : "rotate-0"}`}
+                      className={`xl:text-xl text-sm md:text-base  lg:text-lg transition duration-[.4s] ${accountDropDownShow ? "-rotate-180" : "rotate-0"
+                        }`}
                     />
                   }
                   iconAlighnment={"right"}
                 />
 
                 <List
-                  className={`w-[100px] sm:w-[130px] md:w-[160px] lg:w-[200px] group font-dm-sans capitalize text-center bg-white border text-[#ada8a8] absolute top-[27px] md:top-[32px] lg:top-[37px] right-0 shadow-[rgba(0,_0,_0,_0.24)_0px_3px_8px] [&>*:last-child]:border-none duration-200 ease-linear ${accountDropDownShow ? " translate-y-0 opacity-100 visible" : " -translate-y-3 opacity-0 invisible"}`}
+                  className={`w-[100px] sm:w-[130px] md:w-[160px] lg:w-[200px] group font-dm-sans capitalize text-center bg-white border text-[#ada8a8] absolute top-[27px] md:top-[32px] lg:top-[37px] right-0 shadow-[rgba(0,_0,_0,_0.24)_0px_3px_8px] [&>*:last-child]:border-none duration-200 ease-linear ${accountDropDownShow
+                      ? " translate-y-0 opacity-100 visible"
+                      : " -translate-y-3 opacity-0 invisible"
+                    }`}
                 >
                   <ListItem
-                    onClick={() => setAccountDropDownShow(false)}
+                    onClick={handleAccountClick}
                     className={
-                      " py-2.5 md:py-4 text-xs sm:text-sm lg:text-base md:px-5 border-b-[1px] ease-in duration-200 text-primary-color hover:bg-primary-color hover:text-white"
+                      " py-2.5 md:py-4 text-xs sm:text-sm lg:text-base md:px-5 border-b-[1px] ease-in duration-200 text-primary-color hover:bg-primary-color hover:text-white cursor-pointer"
                     }
                   >
-                    <Link to={"/my-account"}>my account</Link>
+                    my account
                   </ListItem>
-                  <ListItem
-                    onClick={() => setAccountDropDownShow(false)}
-                    className={
-                      " py-2.5 md:py-4 text-xs sm:text-sm lg:text-base md:px-5 border-b-[1px] ease-in duration-200 text-primary-color hover:bg-primary-color hover:text-white"
-                    }
-                  >
-                    <Link to={"/login"}>log out</Link>
-                  </ListItem>
+
+                  {/* Conditional Rendering: Only show logout if logged in, otherwise show login */}
+                  {loggedIn ? (
+                    <ListItem
+                      onClick={handleLogout}
+                      className={
+                        " py-2.5 md:py-4 text-xs sm:text-sm lg:text-base md:px-5 border-b-[1px] ease-in duration-200 text-primary-color hover:bg-primary-color hover:text-white cursor-pointer"
+                      }
+                    >
+                      log out
+                    </ListItem>
+                  ) : (
+                    <ListItem
+                      onClick={() => {
+                        setAccountDropDownShow(false);
+                        navigate("/login");
+                      }}
+                      className={
+                        " py-2.5 md:py-4 text-xs sm:text-sm lg:text-base md:px-5 border-b-[1px] ease-in duration-200 text-primary-color hover:bg-primary-color hover:text-white cursor-pointer"
+                      }
+                    >
+                      log in
+                    </ListItem>
+                  )}
                 </List>
               </div>
               <div ref={addToCartRef} className={"relative z-10"}>
@@ -163,7 +212,10 @@ const Header = () => {
                   }
                 />
                 <div
-                  className={`cart-box w-[280px] sm:w-[360px] [&>*:nth-last-child(1)]:border-none bg-white border border-white absolute top-[27px] md:top-[32px] lg:top-[37px] right-0 shadow-[rgba(0,_0,_0,_0.24)_0px_3px_8px] duration-200 ease-linear ${addToCartShow ? " translate-y-0 xl:translate-x-0 opacity-100 visible" : "-translate-y-5 xl:translate-y-0 xl:translate-x-10 opacity-0 invisible"}`}
+                  className={`cart-box w-[280px] sm:w-[360px] [&>*:nth-last-child(1)]:border-none bg-white border border-white absolute top-[27px] md:top-[32px] lg:top-[37px] right-0 shadow-[rgba(0,_0,_0,_0.24)_0px_3px_8px] duration-200 ease-linear ${addToCartShow
+                      ? " translate-y-0 xl:translate-x-0 opacity-100 visible"
+                      : "-translate-y-5 xl:translate-y-0 xl:translate-x-10 opacity-0 invisible"
+                    }`}
                 >
                   <div className="w-full flex justify-between bg-[#f5f5f5] border-b-2 border-white p-5">
                     <div className="flex items-center w-10/12 item-information gap-x-2 sm:gap-x-5">
@@ -215,7 +267,7 @@ const Header = () => {
                     <Heading
                       tagname="h4"
                       text={[
-                        <span className="text-[#767676]">Subtotal:</span>,
+                        <span key="sub" className="text-[#767676]">Subtotal:</span>,
                         " $74.00",
                       ]}
                       className=" font-dm-sans font-bold text-xs sm:text-[16px]"

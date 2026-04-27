@@ -1,0 +1,34 @@
+[
+  {
+    "_id": "p1",
+    "name": "Sony WH-1000XM4 Wireless Headphones",
+    "slug": "sony-wh-1000xm4",
+    "brand": "sony",
+    "category": "Electronics",
+    "subCategory": "Headphones",
+    "price": 350,
+    "discountPrice": 299,
+    "thumbnail": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e",
+    "specifications": {
+      "brand": "Sony",
+      "color": "Black",
+      "connectivity": "Bluetooth"
+    }
+  },
+  {
+    "_id": "p2",
+    "name": "Gucci Leather Belt",
+    "slug": "gucci-leather-belt",
+    "brand": "gucci",
+    "category": "Women's Fashion",
+    "subCategory": "Accessories",
+    "price": 450,
+    "discountPrice": 420,
+    "thumbnail": "https://images.unsplash.com/photo-1624222247344-550fb8ec970d",
+    "specifications": {
+      "brand": "Gucci",
+      "color": "Black",
+      "connectivity": "N/A"
+    }
+  }
+]

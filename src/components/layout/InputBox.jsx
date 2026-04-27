@@ -1,7 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 import Input from "../layout/Input";
 import Flex from "../layout/Flex";
-import Label from "../layout/Label";
 
 const InputBox = ({
   id,
@@ -10,6 +9,9 @@ const InputBox = ({
   placeholder,
   onChange,
   className,
+  name,   // Add this
+  value,  // Add this
+  checked // For checkboxes/radio
 }) => {
   return (
     <Flex
@@ -22,6 +24,9 @@ const InputBox = ({
         {labelText}
       </label>
       <Input
+        name={name}      // CRITICAL: Needed for e.target.name
+        value={value}    // CRITICAL: Needed for controlled state
+        checked={checked} // Needed for the 'policy' checkbox
         onChange={onChange}
         type={type}
         id={id}
@@ -33,21 +38,3 @@ const InputBox = ({
 };
 
 export default InputBox;
-
-// const [showPassword, setShowPassword] = useState(false);
-// import { FaRegEye } from "react-icons/fa";
-// import { FaRegEyeSlash } from "react-icons/fa";
-// {
-//   type == "password" &&
-//     (showPassword ? (
-//       <FaRegEye
-//         onClick={() => setShowPassword(!showPassword)}
-//         className=" absolute right-3 top-2/4 -translate-y-2/4 cursor-pointer"
-//       />
-//     ) : (
-//       <FaRegEyeSlash
-//         onClick={() => setShowPassword(!showPassword)}
-//         className=" absolute right-3 top-2/4 -translate-y-2/4 cursor-pointer"
-//       />
-//     ));
-// }

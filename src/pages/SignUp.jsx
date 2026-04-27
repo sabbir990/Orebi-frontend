@@ -1,4 +1,10 @@
 import React, { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { signUpUser } from "../Redux/Slices/auth.slice";
+import { useNavigate } from "react-router-dom"; // Added for redirection
+import toast from "react-hot-toast";
+
+// components
 import Container from "../components/layout/Container";
 import BreadCrump from "../components/layout/BreadCrump";
 import Paragraph from "../components/layout/Paragraph";
@@ -21,218 +27,170 @@ const divisions = [
 ];
 
 const SignUp = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate(); // Navigation hook
+  const { loading } = useSelector((state) => state.auth);
+
+  const [formData, setFormData] = useState({
+    firstname: "",
+    lastname: "",
+    email: "",
+    phone: "",
+    addressOne: "",
+    addressTwo: "",
+    city: "",
+    postcode: "",
+    division: "please select",
+    district: "please select",
+    firstpassword: "",
+    repeatpassword: "",
+    policy: false,
+    subscribe: "no",
+  });
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  };
+
+  const handleSignUp = async () => {
+    // 1. Validation Logic
+    const checkEmpty = () => {
+      return Object.keys(formData).filter((key) => {
+        const value = formData[key];
+        return (
+          value === "" ||
+          value === null ||
+          value === false ||
+          value === "please select"
+        );
+      });
+    };
+
+    if (checkEmpty().length > 0) {
+      toast.error("Please fill out all the fields and agree to the policy!");
+      return;
+    }
+
+    if (formData.firstpassword !== formData.repeatpassword) {
+      toast.error("Passwords do not match!");
+      return;
+    }
+
+    if (formData.firstpassword.length < 6) {
+      toast.error("Password must be at least 6 characters!");
+      return;
+    }
+
+    // 2. Functional Dispatch with Toast and Redirect
+    try {
+      // Use .unwrap() to catch the error in the 'catch' block
+      await dispatch(signUpUser(formData)).unwrap();
+      
+      toast.success("Account created successfully!");
+      
+      // Redirect to login or my-account after a short delay
+      setTimeout(() => {
+        navigate("/my-account");
+      }, 1500);
+
+    } catch (err) {
+      // Handles Firebase errors (e.g., email-already-in-use)
+      toast.error(err || "Signup failed. Please try again.");
+    }
+  };
+
   return (
-    <section>
+    <section className="mb-20">
       <Container>
         <BreadCrump />
         <div className="border-b-[1px] border-[#f0f0f0]">
           <Paragraph
-            text={
-              "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the."
-            }
-            classname={
-              "text-secondary-color mt-6 sm:mt-8 md:mt-10 lg:mt-12 x:14 2xl:mt-16 lg:mb-14 mb-5 sm:mb-7 md:mb-9 w-full sm:w-[644px] text-xs sm:text-sm md:text-base"
-            }
+            text={"Join our community and enjoy exclusive benefits and faster checkout."}
+            classname={"text-secondary-color mt-6 sm:mt-10 lg:mb-14 mb-5 w-full sm:w-[644px] text-xs sm:text-sm md:text-base"}
           />
         </div>
-        <div className="input-area mt-6 sm:mt-8 md:mt-10 lg:mt-12 border-b-[1px] border-[#f0f0f0]">
-          <Heading
-            tagname="h4"
-            text="returning customer"
-            className="mb-10 font-dm-sans font-bold capitalize text-[20px] sm:text-[26px] md:text-[32px] lg:text-[38px] xl:text-[42px] 2xl:text-[49px]"
-          />
-          <Flex
-            className={
-              "justify-between items-center w-full sm:w-3/4 xl:w-2/4 gap-x-3 sm:gap-x-10"
-            }
-          >
-            <InputBox
-              id={"firstname"}
-              labelText={"Your Personal Details"}
-              type={"text"}
-              className={"w-2/4"}
-            />
-            <InputBox
-              id={"lastname"}
-              labelText={"last name"}
-              type={"text"}
-              className={"w-2/4"}
-            />
+
+        {/* Personal Details */}
+        <div className="input-area mt-10 border-b-[1px] border-[#f0f0f0] pb-10">
+          <Heading tagname="h4" text="Your Personal Details" className="mb-10 font-dm-sans font-bold capitalize text-2xl md:text-4xl" />
+          <Flex className={"justify-between w-full sm:w-3/4 xl:w-2/4 gap-x-5"}>
+            <InputBox labelText="First Name" name="firstname" value={formData.firstname} onChange={handleChange} className="w-1/2" />
+            <InputBox labelText="Last Name" name="lastname" value={formData.lastname} onChange={handleChange} className="w-1/2" />
           </Flex>
-          <Flex
-            className={
-              "justify-between items-center mt-6 mb-10 sm:mb-12 md:mb-14 lg:mb-16 w-full sm:w-3/4 xl:w-2/4 gap-x-3 sm:gap-x-10"
-            }
-          >
-            <InputBox
-              id={"email"}
-              labelText={"email address"}
-              type={"mail"}
-              className={"w-2/4"}
-            />
-            <InputBox
-              id={"phone"}
-              labelText={"telephone"}
-              type={"text"}
-              className={"w-2/4"}
-            />
+          <Flex className={"justify-between mt-6 w-full sm:w-3/4 xl:w-2/4 gap-x-5"}>
+            <InputBox labelText="Email" type="email" name="email" value={formData.email} onChange={handleChange} className="w-1/2" />
+            <InputBox labelText="Phone" name="phone" value={formData.phone} onChange={handleChange} className="w-1/2" />
           </Flex>
         </div>
-        <div className="input-area mt-6 sm:mt-8 md:mt-10 lg:mt-12 border-b-[1px] border-[#f0f0f0]">
-          <Heading
-            tagname="h4"
-            text="new customer"
-            className="mb-10 font-dm-sans font-bold capitalize text-[20px] sm:text-[26px] md:text-[32px] lg:text-[38px] xl:text-[42px] 2xl:text-[49px]"
-          />
-          <Flex
-            className={
-              "justify-between items-center w-full sm:w-3/4 xl:w-2/4 gap-x-3 sm:gap-x-10"
-            }
-          >
-            <InputBox
-              id={"addressOne"}
-              labelText={"address 1"}
-              type={"text"}
-              className={"w-2/4"}
-            />
-            <InputBox
-              id={"addressTwo"}
-              labelText={"address 2"}
-              type={"text"}
-              className={"w-2/4"}
-            />
+
+        {/* Address Details */}
+        <div className="input-area mt-10 border-b-[1px] border-[#f0f0f0] pb-10">
+          <Heading tagname="h4" text="New Customer Address" className="mb-10 font-dm-sans font-bold capitalize text-2xl md:text-4xl" />
+          <Flex className={"justify-between w-full sm:w-3/4 xl:w-2/4 gap-x-5"}>
+            <InputBox labelText="Address 1" name="addressOne" value={formData.addressOne} onChange={handleChange} className="w-1/2" />
+            <InputBox labelText="Address 2" name="addressTwo" value={formData.addressTwo} onChange={handleChange} className="w-1/2" />
           </Flex>
-          <Flex
-            className={
-              "justify-between items-center mt-6 w-full sm:w-3/4 xl:w-2/4 gap-x-3 sm:gap-x-10"
-            }
-          >
-            <InputBox
-              id={"city"}
-              labelText={"city"}
-              type={"text"}
-              className={"w-2/4"}
-            />
-            <InputBox
-              id={"postcode"}
-              labelText={"post code"}
-              type={"number"}
-              className={"w-2/4"}
-            />
+          <Flex className={"justify-between mt-6 w-full sm:w-3/4 xl:w-2/4 gap-x-5"}>
+            <InputBox labelText="City" name="city" value={formData.city} onChange={handleChange} className="w-1/2" />
+            <InputBox labelText="Post Code" name="postcode" value={formData.postcode} onChange={handleChange} className="w-1/2" />
           </Flex>
-          <Flex
-            className={
-              "justify-between items-center mt-6 mb-10 sm:mb-12 md:mb-14 lg:mb-16 w-full sm:w-3/4 xl:w-2/4 gap-x-3 sm:gap-x-10 "
-            }
-          >
-            <Flex
-              className={
-                "flex-col w-2/4 border-b-[1px] text-secondary-color border-[#D8D8D8]"
-              }
-            >
-              <label
-                htmlFor="state"
-                className="font-bold text-secondary-color font-dm-sans text-sm sm:text-[15px] md:text-base capitalize"
-              >
-                state
-              </label>
-              <select
-                name="division"
-                id=""
-                className="py-2.5 outline-none text-sm sm:text-[15px] md:text-base"
-              >
+          
+          <Flex className={"justify-between mt-6 w-full sm:w-3/4 xl:w-2/4 gap-x-5"}>
+            <div className="flex flex-col w-1/2 border-b-[1px] border-[#D8D8D8]">
+              <label className="font-bold text-secondary-color font-dm-sans text-sm capitalize">Division</label>
+              <select name="division" value={formData.division} onChange={handleChange} className="py-2.5 outline-none">
                 {divisions.map((item) => (
-                  <option value={item.name}>{item.name}</option>
+                  <option key={item.id} value={item.name}>{item.name}</option>
                 ))}
               </select>
-            </Flex>
-            <Flex
-              className={
-                "flex-col w-2/4 border-b-[1px] text-secondary-color border-[#D8D8D8]"
-              }
-            >
-              <label
-                htmlFor="district"
-                className="font-bold text-secondary-color font-dm-sans text-sm sm:text-[15px] md:text-base capitalize"
-              >
-                district
-              </label>
-              <select
-                name="division"
-                id=""
-                className="py-2.5 outline-none text-sm sm:text-[15px] md:text-base"
-              >
+            </div>
+            <div className="flex flex-col w-1/2 border-b-[1px] border-[#D8D8D8]">
+              <label className="font-bold text-secondary-color font-dm-sans text-sm capitalize">District</label>
+              <select name="district" value={formData.district} onChange={handleChange} className="py-2.5 outline-none">
                 {divisions.map((item) => (
-                  <option value={item.name}>{item.name}</option>
+                  <option key={item.id} value={item.name}>{item.name}</option>
                 ))}
               </select>
-            </Flex>
+            </div>
           </Flex>
         </div>
-        <div
-          className="input-area mt-6 pb-10 sm:pb-12 md:pb-14 lg:pb-16 sm:mt-8 md:mt-10 lg:mt-12 border-b-[1px] border-[#f0f0f0]"
-        >
-          <Heading
-            tagname="h4"
-            text="your password"
-            className="mb-10 font-dm-sans font-bold capitalize text-[20px] sm:text-[26px] md:text-[32px] lg:text-[38px] xl:text-[42px] 2xl:text-[49px]"
-          />
-          <Flex
-            className={
-              "justify-between items-center w-full sm:w-3/4 xl:w-2/4 gap-x-3 sm:gap-x-10"
-            }
-          >
-            <InputBox
-              id={"firstpassword"}
-              labelText={"password"}
-              type={"password"}
-              className={"w-2/4"}
-            />
-            <InputBox
-              id={"repeatpassword"}
-              labelText={"repeat password"}
-              type={"password"}
-              className={"w-2/4"}
-            />
+
+        {/* Password */}
+        <div className="input-area mt-10 border-b-[1px] border-[#f0f0f0] pb-10">
+          <Heading tagname="h4" text="Your Password" className="mb-10 font-dm-sans font-bold capitalize text-2xl md:text-4xl" />
+          <Flex className={"justify-between w-full sm:w-3/4 xl:w-2/4 gap-x-5"}>
+            <InputBox labelText="Password" type="password" name="firstpassword" value={formData.firstpassword} onChange={handleChange} className="w-1/2" />
+            <InputBox labelText="Repeat Password" type="password" name="repeatpassword" value={formData.repeatpassword} onChange={handleChange} className="w-1/2" />
           </Flex>
         </div>
-        <div className="mt-6 sm:mt-8 md:mt-10 lg:mt-12 xl:mt-14">
-          <Flex className={"gap-x-4"}>
-            <Input type="checkbox" id="policy" />
-            <label
-              htmlFor="policy"
-              className={"text-secondary-color cursor-pointer"}
-            >
-              I have read and agree to the Privacy Policy
-            </label>
+
+        {/* Policy & Newsletter */}
+        <div className="mt-10">
+          <Flex className="gap-x-4 items-center">
+            <input type="checkbox" id="policy" name="policy" checked={formData.policy} onChange={handleChange} className="cursor-pointer" />
+            <label htmlFor="policy" className="text-secondary-color cursor-pointer text-sm">I have read and agree to the Privacy Policy</label>
           </Flex>
-          <Flex className={"mt-5 gap-x-[33px]"}>
-            <Paragraph
-              text={"subscribe newsletter"}
-              classname={" text-secondary-color capitalize"}
-            />
-            <Flex className={"items-center gap-2"}>
-              <input type="radio" name="subscribe" id="yes" />
-              <label
-                htmlFor="yes"
-                className={"text-secondary-color cursor-pointer"}
-              >
-                yes
+          
+          <Flex className="mt-5 gap-x-10 items-center">
+            <Paragraph text="Subscribe Newsletter" classname="text-secondary-color text-sm" />
+            <div className="flex gap-4">
+              <label className="flex items-center gap-2 cursor-pointer text-secondary-color">
+                <input type="radio" name="subscribe" value="yes" checked={formData.subscribe === "yes"} onChange={handleChange} /> Yes
               </label>
-            </Flex>
-            <Flex className={"items-center gap-2"}>
-              <input type="radio" name="subscribe" id="no" />
-              <label
-                htmlFor="no"
-                className={"text-secondary-color cursor-pointer"}
-              >
-                no
+              <label className="flex items-center gap-2 cursor-pointer text-secondary-color">
+                <input type="radio" name="subscribe" value="no" checked={formData.subscribe === "no"} onChange={handleChange} /> No
               </label>
-            </Flex>
+            </div>
           </Flex>
+
           <CusButton
-            text="log in"
-            className={"mt-6 capitalize active:scale-[1.05]"}
+            onClick={handleSignUp}
+            text={loading ? "Creating Account..." : "Sign Up"}
+            className="mt-10 px-12 py-4"
           />
         </div>
       </Container>

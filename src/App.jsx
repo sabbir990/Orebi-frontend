@@ -4,7 +4,7 @@ import {
   Route,
   createRoutesFromElements,
 } from "react-router-dom";
-import React from "react";
+import React, { useEffect } from "react";
 import RootLayout from "./RootLayout";
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
@@ -17,6 +17,12 @@ import SignUp from "./pages/SignUp";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import Error from "./pages/Error";
+import { useDispatch } from "react-redux";
+import { getAuth, onAuthStateChanged } from "firebase/auth";
+import { app } from "./Firebase/firebase.config";
+import { setUser } from "./Redux/Slices/auth.slice";
+
+const auth = getAuth(app)
 
 let router = createBrowserRouter(
   createRoutesFromElements(
@@ -37,6 +43,20 @@ let router = createBrowserRouter(
 );
 
 const App = () => {
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if(currentUser.email){
+        dispatch(setUser(currentUser));
+      }else{
+        dispatch(setUser(null))
+      }
+    })
+
+    return () => unsubscribe()
+  }, [dispatch]);
+
   return <RouterProvider router={router} />;
 };
 

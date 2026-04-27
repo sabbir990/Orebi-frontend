@@ -2,7 +2,6 @@ import productImageOne from "../../public/assets/p6.png";
 import productImageTwo from "../../public/assets/p7.png";
 import productImageThree from "../../public/assets/p8.png";
 import productImageFour from "../../public/assets/p9.png";
-import productImageFive from "../../public/assets/p10.png";
 
 let productInfo = [
   {
